@@ -23,6 +23,7 @@ needs explaining goes in the document the line points to. Each package has its o
 | change Firestore rules or indexes                        | `apps/api/firestore.rules` and its specs in `apps/api/src/firestore-rules/`           |
 | set up a GCP project, CI/CD or deploy                    | `docs/DEPLOY.md`                                                                      |
 | take a person through first-time setup ("set me up")     | `docs/ONBOARDING.md` — the state is `pnpm doctor [qa\|prod] --json`                   |
+| add, change or use a product capability (flags, CI, QA…) | the "Product capabilities" table below and `docs/capabilities/README.md`              |
 
 ## Rules that are not optional
 
@@ -39,6 +40,19 @@ needs explaining goes in the document the line points to. Each package has its o
   out (`docs/FLAGS.md`).
 - **A change with a screen ships with a behavior test**: what the person does and what the web sends to the API
   (`apps/e2e`, `pnpm test:e2e`).
+
+## Product capabilities
+
+What this product can count on beyond its code. One row per capability; its file says how to use it, and is read
+only when a task touches it (`docs/capabilities/README.md`).
+
+| Capability               | The rule                                                                       | Read                                 |
+| ------------------------ | ------------------------------------------------------------------------------ | ------------------------------------ |
+| Tests and CI             | `pnpm check:changed` before a PR; a change with a screen ships a behavior test | `docs/capabilities/tests-ci.md`      |
+| Delivery to QA           | An `rc*` tag deploys QA; never create other tags                               | `docs/capabilities/deliver-qa.md`    |
+| Production               | Only a person creates the `v*` Release                                         | `docs/capabilities/production.md`    |
+| Feature flags            | A user-visible change ships behind a flag declared in the contracts            | `docs/capabilities/feature-flags.md` |
+| Dependencies and secrets | No secret in the repository; a new dependency says why                         | `docs/capabilities/dependencies.md`  |
 
 ## Tools
 
