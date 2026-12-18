@@ -1,7 +1,7 @@
 # Deploy
 
 Prefer to be guided? Ask a coding agent to "set me up": it follows [`ONBOARDING.md`](ONBOARDING.md). At any point,
-`pnpm doctor qa` (or `prod`) lists what is done and the next step.
+`pnpm run doctor qa` (or `prod`) lists what is done and the next step.
 
 Two Google Cloud projects (QA and production), each with Firebase. The API deploys to Cloud Functions, the web to
 Firebase App Hosting, and GitHub Actions does both, authenticated with Workload Identity Federation: there is no
@@ -66,6 +66,16 @@ Repeat 1–4 with `prod` for production.
 ```bash
 pnpm check                      # every gate, on a clean, up-to-date main
 pnpm create-version --yes       # bumps the version, commits, tags rcX.Y.Z, pushes
+```
+
+From a copy that cannot move to `main` —an agent's machine, where the copy keeps `main` checked out and every task
+works in its own worktree— cut the version from a worktree detached at `origin/main`. The tag lands in the same
+repository, which is where a delivery is checked:
+
+```bash
+git worktree add --detach .worktrees/version origin/main
+(cd .worktrees/version && pnpm install && pnpm create-version --yes)
+git worktree remove .worktrees/version
 ```
 
 `deploy-qa.yml` runs on the tag: a gate (typecheck + architecture), then the API (`scripts/deploy-functions.sh qa`:
