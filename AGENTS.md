@@ -13,6 +13,8 @@ needs explaining goes in the document the line points to. Each package has its o
 | understand the layers and why they exist                 | `docs/ARCHITECTURE.md`                                                                |
 | add a feature or a whole module (contract → API → web)   | `docs/EXTENDING.md`                                                                   |
 | add or change an endpoint                                | `docs/API.md` (keep it in sync), `packages/api-workspace/README.md`                   |
+| put a user-visible change behind a flag, roll it out     | `docs/FLAGS.md`                                                                       |
+| write or run browser behavior tests                      | `apps/e2e/README.md`                                                                  |
 | touch auth, sessions, persistence, config or errors      | `packages/api-core/README.md`                                                         |
 | touch how Functions are hosted (options, CORS, prefixes) | `packages/api-host/README.md`, `apps/functions/src/index.ts`                          |
 | add UI text, a language, or format dates/numbers         | `docs/I18N.md`                                                                        |
@@ -21,6 +23,7 @@ needs explaining goes in the document the line points to. Each package has its o
 | change Firestore rules or indexes                        | `apps/api/firestore.rules` and its specs in `apps/api/src/firestore-rules/`           |
 | set up a GCP project, CI/CD or deploy                    | `docs/DEPLOY.md`                                                                      |
 | take a person through first-time setup ("set me up")     | `docs/ONBOARDING.md` — the state is `pnpm run doctor [qa\|prod] --json`               |
+| add, change or use a product capability (flags, CI, QA…) | the "Product capabilities" table below and `docs/capabilities/README.md`              |
 
 ## Rules that are not optional
 
@@ -33,6 +36,23 @@ needs explaining goes in the document the line points to. Each package has its o
 - **Contracts are the source of truth.** Request and response shapes are zod schemas in `@app/contracts`; the API
   validates bodies with them and the web parses responses with them.
 - **The client never writes to Firestore.** Rules deny all writes; the API writes with the Admin SDK.
+- **A user-visible change ships behind a flag** declared in the contracts; remove the flag once it is fully rolled
+  out (`docs/FLAGS.md`).
+- **A change with a screen ships with a behavior test**: what the person does and what the web sends to the API
+  (`apps/e2e`, `pnpm test:e2e`).
+
+## Product capabilities
+
+What this product can count on beyond its code. One row per capability; its file says how to use it, and is read
+only when a task touches it (`docs/capabilities/README.md`).
+
+| Capability               | The rule                                                                       | Read                                 |
+| ------------------------ | ------------------------------------------------------------------------------ | ------------------------------------ |
+| Tests and CI             | `pnpm check:changed` before a PR; a change with a screen ships a behavior test | `docs/capabilities/tests-ci.md`      |
+| Delivery to QA           | An `rc*` tag deploys QA; never create other tags                               | `docs/capabilities/deliver-qa.md`    |
+| Production               | Only a person creates the `v*` Release                                         | `docs/capabilities/production.md`    |
+| Feature flags            | A user-visible change ships behind a flag declared in the contracts            | `docs/capabilities/feature-flags.md` |
+| Dependencies and secrets | No secret in the repository; a new dependency says why                         | `docs/capabilities/dependencies.md`  |
 
 ## Tools
 
@@ -53,6 +73,7 @@ needs explaining goes in the document the line points to. Each package has its o
 pnpm install
 pnpm dev          # emulators + API (:3100) + web (:3000). No GCP account needed.
 pnpm check        # every gate
+pnpm test:e2e     # browser behavior tests on their own stack (Java 21+; `pnpm --filter @app/e2e browsers` once)
 ```
 
 ## Deploy
