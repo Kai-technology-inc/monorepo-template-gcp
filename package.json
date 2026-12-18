@@ -37,7 +37,7 @@
         "typescript": "catalog:"
     },
     "devDependencies": {
-        "firebase-tools": "15.36.0",
+        "firebase-tools": "15.40.0",
         "prettier": "catalog:"
     }
 }
