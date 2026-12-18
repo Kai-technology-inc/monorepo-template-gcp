@@ -37,7 +37,7 @@ catalog:
   firebase-functions: '7.4.0'
   express: '5.3.0'
   '@types/express': '5.0.6'
-  helmet: '8.3.0'
+  helmet: '9.0.0'
   dotenv: '18.0.10'
   esbuild: '0.28.2'
   # Feature flags: the LaunchDarkly adapter (packages/api-core/src/flags/launchdarkly). Dropping that adapter drops this line.
