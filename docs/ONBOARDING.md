@@ -209,9 +209,10 @@ Differences:
 - `pnpm run doctor prod` adds **required reviewers**: the approvers from the plan; set them in
   `https://github.com/<owner/repo>/settings/environments` → `prod` (private repositories need a paid GitHub plan
   for this; tell the person if theirs does not have it).
-- The deploy is a person's act: `gh release create v<version> --target rc<version> --generate-notes` for a version
-  that is already in QA, then they approve it in GitHub Actions. Offer the command; do not run it unless they ask you
-  to, explicitly, for that release.
+- The deploy is a person's act, for a version that is already in QA:
+  `gh release create v<version> --target "$(git rev-list -n 1 rc<version>)" --generate-notes` (the target is the
+  rc's commit: GitHub takes no tag there), then they approve it in GitHub Actions. Offer the command; do not run it
+  unless they ask you to, explicitly, for that release.
 
 ## When it is done
 

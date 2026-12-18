@@ -396,7 +396,7 @@ if (ENVIRONMENT) {
     const deployCommand =
         ENVIRONMENT === 'qa'
             ? "Commit and push everything, run `pnpm check`, then with the person's OK: `pnpm create-version --yes` (tags rcX.Y.Z → GitHub Actions deploys QA). Watch it: `gh run watch`."
-            : 'A person publishes a release of a version already in QA: `gh release create vX.Y.Z --target rcX.Y.Z --generate-notes`, then approves the deploy in GitHub Actions.';
+            : 'A person publishes a release of a version already in QA, at the commit of its rc (GitHub takes no tag as the target): `gh release create vX.Y.Z --target "$(git rev-list -n 1 rcX.Y.Z)" --generate-notes`, then approves the deploy in GitHub Actions.';
     step(
         'api-deployed',
         'API deployed and healthy',

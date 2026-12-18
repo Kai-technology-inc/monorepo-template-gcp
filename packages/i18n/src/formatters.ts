@@ -5,7 +5,8 @@ import type { Locale } from '@app/contracts';
  *
  * Never `toLocaleDateString()` without a locale and never a hand-built "dd/mm/yyyy": use these, so the format follows
  * the person's language and not the server's or the browser's defaults. `timeZone` defaults to the runtime's;
- * pass the workspace's when you have one, so the server render and the browser agree.
+ * pass the workspace's when you have one, so the server render and the browser agree. A calendar day without a time
+ * («2024-06-12», as the contracts keep one) is not an instant: it shows as that day in any time zone.
  */
 export interface Formatters {
     readonly date: (value: Date | string | number, style?: 'short' | 'medium' | 'long') => string;
@@ -27,6 +28,9 @@ const UNITS: readonly [Intl.RelativeTimeFormatUnit, number][] = [
     ['second', 1],
 ];
 
+/** A calendar day: «2024-06-12». */
+const CALENDAR_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
 function toDate(value: Date | string | number): Date {
     return value instanceof Date ? value : new Date(value);
 }
@@ -34,8 +38,14 @@ function toDate(value: Date | string | number): Date {
 export function createFormatters(locale: Locale, timeZone?: string): Formatters {
     const zone = timeZone ? { timeZone } : {};
     return {
+        // A calendar day reads as its midnight in UTC: in another zone it would show as the day before or after.
         date: (value, style = 'medium') =>
-            new Intl.DateTimeFormat(locale, { dateStyle: style, ...zone }).format(toDate(value)),
+            new Intl.DateTimeFormat(locale, {
+                dateStyle: style,
+                ...(typeof value === 'string' && CALENDAR_DAY.test(value)
+                    ? { timeZone: 'UTC' }
+                    : zone),
+            }).format(toDate(value)),
         dateTime: (value) =>
             new Intl.DateTimeFormat(locale, {
                 dateStyle: 'medium',

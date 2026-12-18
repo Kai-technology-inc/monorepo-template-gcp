@@ -1,7 +1,8 @@
 name: Deploy production
 
-# Production is a GitHub Release, published by a person from an rc that passed QA:
-#   gh release create v0.1.7 --target rc0.1.7 --generate-notes
+# Production is a GitHub Release, published by a person at the commit of an rc that passed QA (the target is a
+# commit or a branch, never a tag: `--target rc0.1.7` fails with "tag_name is not a valid tag"):
+#   gh release create v0.1.7 --target "$(git rev-list -n 1 rc0.1.7)" --generate-notes
 # The jobs run in the "prod" GitHub environment: add required reviewers there (Settings → Environments) so a
 # second person approves every production deploy.
 on:

@@ -10,6 +10,17 @@ describe('createFormatters', () => {
         expect(createFormatters('pt', 'UTC').date(date, 'short')).toBe('05/03/2026');
     });
 
+    it('shows a calendar day as that day in any time zone, and an instant where it falls', () => {
+        expect(createFormatters('es', 'America/Argentina/Buenos_Aires').date('2024-06-12')).toBe(
+            '12 jun 2024',
+        );
+        expect(createFormatters('en', 'Pacific/Honolulu').date('2024-06-12')).toBe('Jun 12, 2024');
+        expect(createFormatters('en', 'Asia/Tokyo').date('2024-06-12')).toBe('Jun 12, 2024');
+        expect(
+            createFormatters('es', 'America/Argentina/Buenos_Aires').date('2024-06-12T00:00:00Z'),
+        ).toBe('11 jun 2024');
+    });
+
     it('formats relative time', () => {
         const now = new Date('2026-03-06T15:04:00Z');
         expect(createFormatters('en').relativeTime(date, now)).toBe('yesterday');

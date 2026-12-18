@@ -9,7 +9,7 @@ service-account key anywhere.
 
 ```text
 pnpm create-version  ─►  tag rcX.Y.Z  ─►  deploy-qa.yml   ─►  QA:   API (Functions + rules + indexes), then web
-gh release create vX.Y.Z --target rcX.Y.Z  ─►  deploy-prod.yml ─►  prod: same, after an approval
+gh release create vX.Y.Z (at rcX.Y.Z's commit)  ─►  deploy-prod.yml ─►  prod: same, after an approval
 ```
 
 ## First-time setup (once per environment)
@@ -86,10 +86,12 @@ screen may call a route the old API does not have.
 When QA looks right:
 
 ```bash
-gh release create v0.1.7 --target rc0.1.7 --generate-notes
+gh release create v0.1.7 --target "$(git rev-list -n 1 rc0.1.7)" --generate-notes
 ```
 
-`deploy-prod.yml` deploys that tag to production after the `prod` environment's approval.
+The release goes at the rc's commit: GitHub takes a commit or a branch as its target, never a tag (`--target rc0.1.7`
+fails with `tag_name is not a valid tag`, and leaves no release behind). Run `git fetch --tags` first if the rc tag is
+not on your machine. `deploy-prod.yml` deploys that tag to production after the `prod` environment's approval.
 
 **The tag is the version, not the deploy.** If a deploy fails, do not tag again: fix it, then re-run the failed
 workflow, or run `deploy-qa.yml` manually with the same tag.

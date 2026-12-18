@@ -81,7 +81,7 @@ pnpm test:e2e     # browser behavior tests on their own stack (Java 21+; `pnpm -
 ```bash
 pnpm check
 pnpm create-version --yes                 # tags rcX.Y.Z → GitHub Actions deploys QA (API first, then web)
-gh release create vX.Y.Z --target rcX.Y.Z --generate-notes   # a person, after QA → production
+gh release create vX.Y.Z --target "$(git rev-list -n 1 rcX.Y.Z)" --generate-notes   # a person, after QA → production
 ```
 
 Never create tags other than `rc*` (QA) and `v*` (production). Details, first-time setup and troubleshooting:
